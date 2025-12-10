@@ -8,57 +8,75 @@
   
 </head>
 <body>
-
-  <header id="app-header" class="hidden">
+<header id="app-header" class="hidden">
     <div class="nav-tabs">
       <button id="btn-tab-dashboard" class="nav-btn active-tab">Sinergias</button>
       <button id="btn-tab-skins" class="nav-btn">Galería</button>
     </div>
     
-    <div class="user-controls">
-      <button id="btn-manage-users" class="btn" style="font-size: 0.75rem; padding: 5px 10px;">
+    <div class="user-controls" style="position: relative;">
+      <button id="btn-manage-users" class="btn-icon">
         <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
         Gestionar
       </button>
+
+      <div id="manage-dropdown" class="hidden" style="position: absolute; top: 120%; right: 0; background: #091428; border: 1px solid #0ac8b9; padding: 5px; border-radius: 4px; z-index: 200; width: 180px;">
+          <button id="btn-export-json" class="btn-icon" style="width: 100%; justify-content: flex-start; border: none; margin-bottom: 2px;">📤 Exportar Datos</button>
+          <button id="btn-import-json" class="btn-icon" style="width: 100%; justify-content: flex-start; border: none;">📥 Importar Usuario</button>
+      </div>
     </div>
   </header>
 
   <div id="view-dashboard" class="view-section hidden">
     <div class="user-profile">
-      <img id="user-icon" src="" alt=""> <h2 id="user-name">Conectando...</h2>
-      <p>Nivel: <span id="user-level">--</span> | Skins: <span id="user-skins-count">--</span></p>
+      <img id="user-icon" src="" alt=""> 
+      <h2 id="user-name">Conectando...</h2>
+      <p style="color:#aaa;">Nivel: <span id="user-level">--</span> | Skins: <span id="user-skins-count">--</span></p>
     </div>
 
     <div id="team-controls">
-      <label>Modo:</label>
+      <label>Equipo:</label>
       <select id="team-size">
         <option value="2">Dúo (2)</option>
         <option value="3">Flex (3)</option>
         <option value="5" selected>Grieta (5)</option>
       </select>
-      <button id="btn-refresh" class="btn" style="padding: 5px 8px;">
+      <button id="btn-refresh" class="btn-icon" title="Refrescar">
         <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
       </button>
     </div>
 
-    <div id="team-container" class="team-grid">
-      </div>
+    <div id="team-container" class="team-grid"></div>
+
+    <div id="synergy-section" class="hidden">
+      <h3 style="color: #c8aa6e; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; text-align: center;">
+          Temáticas Coincidentes (<span id="theme-match-count">0</span>)
+      </h3>
+      <div id="theme-list" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;"></div>
+    </div>
   </div>
 
   <div id="view-skins" class="view-section hidden">
-    <div class="search-container">
-      <input type="text" id="input-search-skin" class="search-input" placeholder="Buscar skin (ej: Proyecto, K/DA, Ezreal)...">
+    <div style="margin-bottom: 20px; text-align: center;">
+      <input type="text" id="input-search-skin" placeholder="Buscar skin..." 
+             style="width: 60%; padding: 12px; background: rgba(0,0,0,0.5); border: 1px solid #c8aa6e; color: white; border-radius: 20px; text-align: center;">
     </div>
-    
-    <div id="skins-gallery-grid">
-      </div>
+    <div id="skins-gallery-grid"></div>
   </div>
 
-  <div id="view-welcome">
-    <h1 style="color: #c8aa6e; text-transform: uppercase; letter-spacing: 2px;">Synergy Hub</h1>
-    <button id="btn-setup" class="btn" style="font-size: 1.2rem; padding: 15px 30px;">
-      Seleccionar carpeta de LoL
-    </button>
+  <div id="view-welcome" style="position:fixed; top:0; left:0; width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; background:#010a13; z-index:300;">
+    <h1 style="color: #c8aa6e; text-transform: uppercase; letter-spacing: 4px; margin-bottom: 20px;">Synergy Hub</h1>
+    <button id="btn-setup" class="btn-icon" style="font-size: 1.2rem; padding: 15px 30px;">Seleccionar Carpeta LoL</button>
+  </div>
+
+  <div id="modal-invite" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 400; display: flex; justify-content: center; align-items: center;">
+    <div style="background: #091428; border: 1px solid #0ac8b9; width: 350px; border-radius: 8px; overflow: hidden;">
+      <div style="background: rgba(10, 200, 185, 0.1); padding: 15px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="color: #f0e6d2; margin:0;">Invitar</h3>
+        <button id="btn-close-modal" style="background:none; border:none; color:#0ac8b9; font-size:1.5rem; cursor:pointer;">&times;</button>
+      </div>
+      <div id="invite-list-container" style="max-height: 300px; overflow-y: auto; padding: 10px;"></div>
+    </div>
   </div>
 
   <div id="bg-layer"></div>

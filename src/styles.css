@@ -1,173 +1,318 @@
-/* --- VARIABLES & RESET --- */
-    :root {
-      --hex-dark: #010a13;
-      --hex-light: #f0e6d2;
-      --gold-primary: #c8aa6e;
-      --gold-dim: #785a28;
-      --blue-accent: #0ac8b9;
-      --bg-overlay: rgba(1, 10, 19, 0.85);
-    }
+/* -------------------------------------------------------------------
+   VARIABLES & RESET
+------------------------------------------------------------------- */
+:root {
+  --hex-dark: #010a13;
+  --hex-panel: #091428;
+  --gold-primary: #c8aa6e;
+  --gold-dim: #785a28;
+  --blue-accent: #0ac8b9;
+  --text-main: #f0e6d2;
+}
 
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-    body { background: var(--hex-dark); color: var(--hex-light); overflow: hidden; height: 100vh; display: flex; flex-direction: column; }
-    
-    /* --- UTILIDADES --- */
-    .hidden { display: none !important; }
-    
-    /* Botón Estilo LoL Genérico */
-    .btn {
-      background: #1e2328;
-      color: var(--gold-primary);
-      border: 1px solid var(--gold-primary);
-      padding: 8px 16px;
-      cursor: pointer;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      transition: all 0.2s;
-      display: inline-flex; align-items: center; gap: 8px;
-    }
-    .btn:hover {
-      background: var(--gold-primary);
-      color: var(--hex-dark);
-      box-shadow: 0 0 10px rgba(200, 170, 110, 0.4);
-    }
-    .btn svg { width: 16px; height: 16px; fill: currentColor; }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
 
-    /* --- LAYOUT PRINCIPAL --- */
-    /* Header de Navegación */
-    #app-header {
-      height: 60px;
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 0 20px;
-      background: rgba(1, 10, 19, 0.9);
-      border-bottom: 1px solid var(--gold-dim);
-      z-index: 10;
-    }
+body {
+  background-color: var(--hex-dark);
+  color: var(--text-main);
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
 
-    .nav-tabs { display: flex; gap: 5px; height: 100%; }
-    
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: #888;
-      padding: 0 20px;
-      cursor: pointer;
-      font-weight: bold;
-      text-transform: uppercase;
-      height: 100%;
-      border-bottom: 2px solid transparent;
-      transition: 0.3s;
-    }
-    .nav-btn:hover { color: var(--hex-light); background: rgba(255,255,255,0.05); }
-    .nav-btn.active-tab {
-      color: var(--hex-light);
-      border-bottom: 2px solid var(--gold-primary);
-      background: linear-gradient(to top, rgba(200,170,110,0.1), transparent);
-    }
+.hidden { display: none !important; }
 
-    /* --- VISTAS (Contenedores) --- */
-    .view-section {
-      flex: 1; /* Ocupa el resto de la altura */
-      position: relative;
-      overflow: hidden; /* Para que el scroll sea interno */
-      display: flex; flex-direction: column;
-    }
+/* -------------------------------------------------------------------
+   SCROLLBAR
+------------------------------------------------------------------- */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+::-webkit-scrollbar-thumb { background: #3c3c3c; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold-primary); }
 
-    /* VISTA 1: DASHBOARD */
-    #view-dashboard {
-      align-items: center; /* Centrar contenido horizontalmente */
-      padding-top: 40px;
-    }
+/* -------------------------------------------------------------------
+   BOTONES GENERALES
+------------------------------------------------------------------- */
+.btn {
+  background: #1e2328;
+  color: var(--gold-primary);
+  border: 1px solid var(--gold-primary);
+  padding: 8px 16px;
+  cursor: pointer;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn:hover {
+  background: var(--gold-primary);
+  color: var(--hex-dark);
+  box-shadow: 0 0 10px rgba(200,170,110,0.4);
+}
+.btn svg { width: 16px; height: 16px; fill: currentColor; }
 
-    .user-profile {
-      text-align: center; margin-bottom: 30px;
-      background: rgba(0,0,0,0.4); padding: 20px; border-radius: 10px;
-      border: 1px solid var(--gold-dim);
-      backdrop-filter: blur(5px);
-    }
-    .user-profile img { width: 80px; height: 80px; border-radius: 50%; border: 2px solid var(--gold-primary); margin-bottom: 10px; }
-    .user-profile h2 { font-size: 1.5rem; color: var(--hex-light); text-shadow: 0 0 5px #000; }
-    .user-profile p { color: #aaa; font-size: 0.9rem; margin-top: 5px; }
+/* Botón LoL Icon */
+.btn-icon {
+  background: #1e2328;
+  border: 1px solid #3c3c3c;
+  color: var(--gold-primary);
+  padding: 6px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  border-radius: 4px;
+  transition: 0.2s;
+}
+.btn-icon:hover { border-color: var(--gold-primary); background: #2a3038; }
 
-    #team-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; }
-    #team-controls select {
-      background: #091428; color: var(--hex-light); border: 1px solid var(--gold-dim);
-      padding: 5px 10px; outline: none;
-    }
+/* -------------------------------------------------------------------
+   HEADER / NAV
+------------------------------------------------------------------- */
+#app-header {
+  height: 60px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  background: rgba(1, 10, 19, 0.95);
+  border-bottom: 1px solid var(--gold-dim);
+  z-index: 100;
+}
 
-    .team-grid { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
-    .slot {
-      width: 110px; height: 140px;
-      border: 1px dashed #444;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: rgba(0,0,0,0.6); transition: 0.3s;
-      position: relative;
-    }
-    .slot:hover { border-color: var(--gold-primary); transform: translateY(-2px); }
-    .slot.active { border: 1px solid var(--gold-primary); background: rgba(9, 20, 40, 0.8); }
-    .slot small { color: #888; text-transform: uppercase; margin-top: 5px; font-size: 0.7rem; }
-    .slot span { font-size: 1.5rem; color: var(--gold-dim); }
+.nav-tabs { display: flex; gap: 5px; height: 100%; }
 
-    /* VISTA 2: GALERÍA SKINS */
-    #view-skins { padding: 20px 40px; }
-    
-    .search-container { margin-bottom: 20px; position: relative; }
-    .search-input {
-      width: 100%; padding: 12px 15px;
-      background: rgba(0,0,0,0.5); border: 1px solid var(--gold-dim);
-      color: var(--hex-light); font-size: 1rem;
-      outline: none;
-    }
-    .search-input:focus { border-color: var(--gold-primary); box-shadow: 0 0 10px rgba(200,170,110,0.2); }
+.nav-btn {
+  background: transparent;
+  border: none;
+  color: #888;
+  padding: 0 20px;
+  cursor: pointer;
+  font-weight: bold;
+  text-transform: uppercase;
+  height: 100%;
+  border-bottom: 2px solid transparent;
+  transition: 0.3s;
+}
+.nav-btn:hover {
+  color: var(--text-main);
+  background: rgba(255,255,255,0.05);
+}
+.nav-btn.active-tab {
+  color: var(--text-main);
+  border-bottom-color: var(--blue-accent);
+}
 
-    #skins-gallery-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-      gap: 15px;
-      height: 100%;
-      overflow-y: auto; /* Scroll interno */
-      padding-right: 10px;
-      align-content: start;
-    }
+/* -------------------------------------------------------------------
+   VISTAS GENERALES
+------------------------------------------------------------------- */
+.view-section {
+  flex: 1;
+  overflow-y: auto;
+  position: relative;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
 
-    /* Cards de Skins */
-    .skin-card {
-      background: #1e2328; 
-      border: 1px solid #333;
-      border-radius: 6px; 
-      overflow: hidden;
-      transition: 0.2s; 
-      cursor: pointer;
-      display: flex; 
-      flex-direction: column;
-      
-      /* Asegura que la carta no crezca sola */
-      height: fit-content; 
-    }
-    .skin-card:hover { border-color: var(--gold-primary); transform: scale(1.03); }
-    .skin-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
-    .skin-card .name {
-      padding: 8px; font-size: 0.8rem; text-align: center;
-      color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
+/* -------------------------------------------------------------------
+   VISTA 1: DASHBOARD
+------------------------------------------------------------------- */
+#view-dashboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 
-    /* VISTA 0: WELCOME */
-    #view-welcome {
-      height: 100vh; width: 100%;
-      position: absolute; top:0; left:0; z-index: 50;
-      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px;
-      background: radial-gradient(circle, #091428 0%, #010a13 100%);
-    }
+.user-profile {
+  text-align: center;
+  margin-bottom: 20px;
+  background: rgba(0,0,0,0.5);
+  padding: 15px 30px;
+  border-radius: 10px;
+  border: 1px solid #333;
+}
+.user-profile img {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-primary);
+  margin-bottom: 10px;
+}
 
-    /* BACKGROUND LAYER */
-    #bg-layer {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
-      background-size: cover; background-position: center;
-      transition: background-image 0.5s ease-in-out;
-    }
+/* Team Controls */
+#team-controls {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#team-controls select {
+  background: var(--hex-panel);
+  color: white;
+  border: 1px solid #444;
+  padding: 5px;
+  outline: none;
+}
 
-    /* SCROLLBAR CUSTOM (Webkit) */
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: #010a13; }
-    ::-webkit-scrollbar-thumb { background: #3c3c3c; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+/* Slots */
+.team-grid {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.slot {
+  width: 140px;
+  min-height: 180px;
+  height: fit-content;
+  border: 1px dashed #444;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 15px 5px;
+  background: rgba(0,0,0,0.6);
+  transition: 0.3s;
+  position: relative;
+}
+.slot:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-primary);
+}
+.slot.active {
+  border: 1px solid var(--blue-accent);
+  background: rgba(9, 20, 40, 0.8);
+}
+
+/* -------------------------------------------------------------------
+   SKINS SUGGESTIONS INSIDE SLOT
+------------------------------------------------------------------- */
+.slot-skins-suggestion {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 5px;
+  width: 100%;
+  padding: 5px;
+  background: rgba(0,0,0,0.3);
+  border-top: 1px solid #333;
+  max-height: 100px;
+  overflow-y: auto;
+}
+.mini-skin {
+  width: 100%;
+  aspect-ratio: 1/1;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.mini-skin:hover {
+  border-color: var(--blue-accent);
+}
+
+/* -------------------------------------------------------------------
+   VISTA 2: GALERÍA DE SKINS
+------------------------------------------------------------------- */
+#view-skins { padding: 20px 40px; }
+
+.search-container { margin-bottom: 20px; position: relative; }
+
+.search-input {
+  width: 100%;
+  padding: 12px 15px;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid var(--gold-dim);
+  color: var(--text-main);
+  font-size: 1rem;
+  outline: none;
+}
+.search-input:focus {
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 10px rgba(200,170,110,0.2);
+}
+
+#skins-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 15px;
+  padding-bottom: 50px;
+}
+
+.skin-card {
+  background: #1e2328;
+  border: 1px solid #333;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.skin-card:hover {
+  border-color: var(--gold-primary);
+  transform: scale(1.03);
+}
+.skin-card img {
+  width: 100%;
+  aspect-ratio: 1/1;
+  object-fit: cover;
+}
+.skin-card .name {
+  padding: 8px;
+  font-size: 0.8rem;
+  text-align: center;
+  color: #ccc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* -------------------------------------------------------------------
+   THEME BUTTONS
+------------------------------------------------------------------- */
+.theme-btn {
+  background: #1e2328;
+  border: 1px solid #463714;
+  color: #888;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: 0.2s;
+  font-size: 0.9rem;
+}
+.theme-btn:hover {
+  border-color: var(--gold-primary);
+  color: var(--text-main);
+}
+.theme-btn.active {
+  background: rgba(200,170,110,0.1);
+  border-color: var(--gold-primary);
+  color: var(--gold-primary);
+}
+
+/* -------------------------------------------------------------------
+   BACKGROUND LAYER
+------------------------------------------------------------------- */
+#bg-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.4;
+  transition: background-image 0.5s ease-in-out;
+  z-index: -1;
+}

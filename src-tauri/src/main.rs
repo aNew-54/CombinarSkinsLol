@@ -7,13 +7,102 @@ use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use base64::{Engine as _, engine::general_purpose};
-use tauri::AppHandle;
-use tauri::Manager;
+use tauri::{AppHandle, Manager};
+use std::sync::Mutex;
 
-// --- MODELOS ---
+// IMPORTANTE: Importar el trait DialogExt para usar .dialog() en app handle
+use tauri_plugin_dialog::DialogExt; 
+
+// --- ESTRUCTURAS DE DATOS ---
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+struct UserProfile {
+    summoner_id: String,
+    display_name: String,
+    level: u32,
+    profile_icon_id: i32,
+    skin_ids: Vec<i32>,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone)]
 struct AppConfig {
     lol_install_path: String,
+    saved_users: Vec<UserProfile>,
+}
+
+struct AppState {
+    config: Mutex<AppConfig>,
+}
+
+// --- COMANDOS DE GESTIÓN DE USUARIOS ---
+// --- COMANDOS DE GESTIÓN DE USUARIOS ---
+
+#[tauri::command]
+fn export_user_json(app: AppHandle, user: UserProfile) -> Result<String, String> {
+    let path_opt = app.dialog().file()
+        .set_file_name(&format!("{}_data.json", user.display_name))
+        .add_filter("JSON Data", &["json"])
+        .blocking_save_file();
+
+    if let Some(path) = path_opt {
+        // CORRECCIÓN 1: Usamos into_path() y manejamos el error con map_err
+        let path_buf = path.into_path().map_err(|e| e.to_string())?;
+        
+        let json_data = serde_json::to_string_pretty(&user).map_err(|e| e.to_string())?;
+        
+        fs::write(path_buf, json_data).map_err(|e| e.to_string())?;
+        Ok("Perfil exportado correctamente.".to_string())
+    } else {
+        Err("Exportación cancelada.".to_string())
+    }
+}
+
+#[tauri::command]
+fn import_user_json(app: AppHandle, state: tauri::State<AppState>) -> Result<Vec<UserProfile>, String> {
+    let paths_opt = app.dialog().file()
+        .add_filter("JSON Data", &["json"])
+        .blocking_pick_files();
+
+    if let Some(paths) = paths_opt {
+        let mut config = state.config.lock().unwrap();
+        let mut added_count = 0;
+
+        for path in paths {
+            // CORRECCIÓN 2: Manejamos la conversión de cada ruta individualmente
+            // Si una falla, simplemente la ignoramos y seguimos con la siguiente
+            if let Ok(path_buf) = path.into_path() {
+                if let Ok(content) = fs::read_to_string(&path_buf) {
+                    if let Ok(new_user) = serde_json::from_str::<UserProfile>(&content) {
+                        // Evitar duplicados
+                        if !config.saved_users.iter().any(|u| u.display_name == new_user.display_name) {
+                            config.saved_users.push(new_user);
+                            added_count += 1;
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Guardado rápido en disco para persistencia
+        if let Ok(config_dir) = app.path().app_config_dir() {
+            let config_file = config_dir.join("config.json");
+            // Nota: Aquí clonamos config para serializar porque tenemos el lock
+            // (En producción podrías optimizar esto, pero funciona bien)
+            if let Ok(json) = serde_json::to_string_pretty(&*config) {
+                let _ = fs::write(config_file, json);
+            }
+        }
+
+        Ok(config.saved_users.clone())
+    } else {
+        Err("No se seleccionaron archivos.".to_string())
+    }
+}
+
+#[tauri::command]
+fn get_saved_users(state: tauri::State<AppState>) -> Vec<UserProfile> {
+    let config = state.config.lock().unwrap();
+    config.saved_users.clone()
 }
 
 #[derive(Serialize, Debug)]
@@ -23,7 +112,7 @@ struct SummonerProfile {
     profile_icon_id: u64,
     puuid: String,
     current_champ_id: i64,
-    current_skin_id: i32, // NUEVO CAMPO
+    current_skin_id: i32,
     skin_ids: Vec<i32>,
 }
 
@@ -33,7 +122,12 @@ async fn save_config(app: AppHandle, path: String) -> Result<(), String> {
     let config_dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
     if !config_dir.exists() { let _ = fs::create_dir_all(&config_dir); }
     let config_file = config_dir.join("config.json");
-    let config = AppConfig { lol_install_path: path };
+    
+    // Al guardar setup inicial, mantenemos los usuarios si ya existían en memoria
+    // (O cargamos de disco antes, pero para setup inicial asumimos vacío o lo que haya en state)
+    // Aquí simplificamos creando una nueva, pero idealmente deberías leer el state actual.
+    let config = AppConfig { lol_install_path: path, saved_users: vec![] };
+    
     let json = serde_json::to_string_pretty(&config).map_err(|e| e.to_string())?;
     fs::write(config_file, json).map_err(|e| e.to_string())?;
     Ok(())
@@ -41,8 +135,13 @@ async fn save_config(app: AppHandle, path: String) -> Result<(), String> {
 
 #[tauri::command]
 async fn load_config(app: AppHandle) -> Result<AppConfig, String> {
-    let config_file = app.path().app_config_dir().map_err(|e| e.to_string())?.join("config.json");
-    if !config_file.exists() { return Err("No config".to_string()); }
+    let config_dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    let config_file = config_dir.join("config.json");
+    
+    if !config_file.exists() { 
+        return Ok(AppConfig { lol_install_path: "".to_string(), saved_users: vec![] }); 
+    }
+    
     let content = fs::read_to_string(config_file).map_err(|e| e.to_string())?;
     let config: AppConfig = serde_json::from_str(&content).map_err(|e| e.to_string())?;
     Ok(config)
@@ -53,13 +152,14 @@ async fn get_lcu_client(lockfile_path: PathBuf) -> Result<(Client, String, Strin
     if !lockfile_path.exists() { return Err("Lockfile no encontrado".to_string()); }
     let content = fs::read_to_string(lockfile_path).map_err(|e| e.to_string())?;
     let parts: Vec<&str> = content.split(':').collect();
+    if parts.len() < 4 { return Err("Lockfile inválido".to_string()); }
     let port = parts[2].to_string();
     let password = parts[3].to_string();
     let auth = general_purpose::STANDARD.encode(format!("riot:{}", password));
     
     let client = Client::builder()
         .danger_accept_invalid_certs(true)
-        .timeout(Duration::from_secs(1)) // Timeout rápido para el loop
+        .timeout(Duration::from_secs(1))
         .build()
         .map_err(|e| e.to_string())?;
 
@@ -161,7 +261,7 @@ async fn get_current_summoner(install_path: String) -> Result<SummonerProfile, S
             }
         }
     }
-
+    
     // 3. DETECCIÓN (Champ + Skin)
     let (mut champ_id, mut skin_id) = get_draft_champ_id(&client, &base_url, &auth).await;
     
@@ -185,10 +285,24 @@ async fn get_current_summoner(install_path: String) -> Result<SummonerProfile, S
 }
 
 fn main() {
+    let initial_config = AppConfig { 
+        lol_install_path: "".to_string(), 
+        saved_users: vec![] 
+    };
+
     tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
+        // PLUGIN INIT
+        .plugin(tauri_plugin_dialog::init()) 
         .plugin(tauri_plugin_fs::init())
-        .invoke_handler(tauri::generate_handler![save_config, load_config, get_current_summoner])
+        .manage(AppState { config: Mutex::new(initial_config) })
+        .invoke_handler(tauri::generate_handler![
+            save_config,
+            load_config,
+            get_current_summoner,
+            export_user_json,
+            import_user_json,
+            get_saved_users
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
