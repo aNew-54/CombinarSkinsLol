@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LoL Synergy Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  
+</head>
+<body>
+
+  <header id="app-header" class="hidden">
+    <div class="nav-tabs">
+      <button id="btn-tab-dashboard" class="nav-btn active-tab">Sinergias</button>
+      <button id="btn-tab-skins" class="nav-btn">Galería</button>
+    </div>
+    
+    <div class="user-controls">
+      <button id="btn-manage-users" class="btn" style="font-size: 0.75rem; padding: 5px 10px;">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        Gestionar
+      </button>
+    </div>
+  </header>
+
+  <div id="view-dashboard" class="view-section hidden">
+    <div class="user-profile">
+      <img id="user-icon" src="" alt=""> <h2 id="user-name">Conectando...</h2>
+      <p>Nivel: <span id="user-level">--</span> | Skins: <span id="user-skins-count">--</span></p>
+    </div>
+
+    <div id="team-controls">
+      <label>Modo:</label>
+      <select id="team-size">
+        <option value="2">Dúo (2)</option>
+        <option value="3">Flex (3)</option>
+        <option value="5" selected>Grieta (5)</option>
+      </select>
+      <button id="btn-refresh" class="btn" style="padding: 5px 8px;">
+        <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
+    </div>
+
+    <div id="team-container" class="team-grid">
+      </div>
+  </div>
+
+  <div id="view-skins" class="view-section hidden">
+    <div class="search-container">
+      <input type="text" id="input-search-skin" class="search-input" placeholder="Buscar skin (ej: Proyecto, K/DA, Ezreal)...">
+    </div>
+    
+    <div id="skins-gallery-grid">
+      </div>
+  </div>
+
+  <div id="view-welcome">
+    <h1 style="color: #c8aa6e; text-transform: uppercase; letter-spacing: 2px;">Synergy Hub</h1>
+    <button id="btn-setup" class="btn" style="font-size: 1.2rem; padding: 15px 30px;">
+      Seleccionar carpeta de LoL
+    </button>
+  </div>
+
+  <div id="bg-layer"></div>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
